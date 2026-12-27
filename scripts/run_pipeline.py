@@ -37,11 +37,11 @@ def main():
     
     # Step 2: Run individual pipeline steps
     steps = [
-        ("python src/data_preprocessing/preprocessing.py", "Data Preprocessing"),
-        ("python src/data_preprocessing/feature_engineering.py", "Feature Engineering"),
-        ("python src/models/train.py", "Model Training"),
-        ("python src/models/evaluate.py", "Model Evaluation"),
-        ("python src/models/predict.py", "Prediction Generation")
+        ("python -m fraud_detection.data.preprocessing", "Data Preprocessing"),
+        ("python -m fraud_detection.data.feature_engineering", "Feature Engineering"),
+        ("python -m fraud_detection.models.train", "Model Training"),
+        ("python -m fraud_detection.models.evaluate", "Model Evaluation"),
+        ("python -m fraud_detection.models.predict", "Prediction Generation")
     ]
     
     for cmd, desc in steps:
@@ -56,7 +56,7 @@ def main():
     print("\n🌐 Available Services:")
     print("- MLflow UI: http://localhost:5000")
     print("- API Documentation: http://localhost:8000/docs")
-    print("- Monitoring Dashboard: streamlit run src/monitoring/dashboard.py")
+    print("- Monitoring Dashboard: streamlit run src/fraud_detection/monitoring/dashboard.py")
     
     print("\n🚀 Quick Start Commands:")
     print("# Start MLflow UI")
@@ -64,7 +64,7 @@ def main():
     print("\n# Start API server")
     print("python -m uvicorn fraud_detection.api.app:app --host 0.0.0.0 --port 8000")
     print("\n# Start monitoring dashboard")
-    print("streamlit run src/monitoring/dashboard.py")
+    print("streamlit run src/fraud_detection/monitoring/dashboard.py")
     print("\n# Start all infrastructure")
     print("docker-compose up -d")
 

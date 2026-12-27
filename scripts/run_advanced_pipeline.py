@@ -28,8 +28,8 @@ def main():
     # Phase 1: Basic Pipeline
     basic_steps = [
         ("python scripts/setup_data.py", "Data Setup"),
-        ("python src/data_preprocessing/preprocessing.py", "Data Preprocessing"),
-        ("python src/data_preprocessing/feature_engineering.py", "Feature Engineering")
+        ("python -m fraud_detection.data.preprocessing", "Data Preprocessing"),
+        ("python -m fraud_detection.data.feature_engineering", "Feature Engineering")
     ]
     
     for cmd, desc in basic_steps:
@@ -40,11 +40,11 @@ def main():
     print("\n🧠 Phase 2: Advanced Model Training")
     
     advanced_steps = [
-        ("python src/models/model_comparison.py", "Model Comparison"),
-        ("python src/models/hyperparameter_tuning.py", "Hyperparameter Tuning"),
-        ("python src/models/train.py", "Final Model Training"),
-        ("python src/models/evaluate.py", "Model Evaluation"),
-        ("python src/models/predict.py", "Prediction Generation")
+        ("python -m fraud_detection.models.model_comparison", "Model Comparison"),
+        ("python -m fraud_detection.models.hyperparameter_tuning", "Hyperparameter Tuning"),
+        ("python -m fraud_detection.models.train", "Final Model Training"),
+        ("python -m fraud_detection.models.evaluate", "Model Evaluation"),
+        ("python -m fraud_detection.models.predict", "Prediction Generation")
     ]
     
     for cmd, desc in advanced_steps:
@@ -55,9 +55,9 @@ def main():
     print("\n📊 Phase 3: Advanced Monitoring")
     
     monitoring_steps = [
-        ("python src/monitoring/advanced_drift_detection.py", "Drift Detection"),
-        ("python src/monitoring/data_drift.py", "Data Drift Analysis"),
-        ("python src/monitoring/model_drift.py", "Model Drift Analysis")
+        ("python -m fraud_detection.monitoring.advanced_drift_detection", "Drift Detection"),
+        ("python -m fraud_detection.monitoring.data_drift", "Data Drift Analysis"),
+        ("python -m fraud_detection.monitoring.model_drift", "Model Drift Analysis")
     ]
     
     for cmd, desc in monitoring_steps:
@@ -82,7 +82,7 @@ def main():
     print("python -m fraud_detection.streaming.kafka_producer &")
     print("python -m fraud_detection.streaming.kafka_consumer &")
     print("\n# Start monitoring dashboard")
-    print("streamlit run src/monitoring/dashboard.py")
+    print("streamlit run src/fraud_detection/monitoring/dashboard.py")
     print("\n# Start MLflow and API")
     print("mlflow ui --host 0.0.0.0 --port 5000 &")
     print("python -m uvicorn fraud_detection.api.app:app --host 0.0.0.0 --port 8000 &")
