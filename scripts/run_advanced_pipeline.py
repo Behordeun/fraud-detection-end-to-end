@@ -56,6 +56,7 @@ def main():
     
     monitoring_steps = [
         ("python -m fraud_detection.monitoring.advanced_drift_detection", "Drift Detection"),
+        ("python -m fraud_detection.monitoring.simulate_data_drift", "Drift Simulation"),
         ("python -m fraud_detection.monitoring.data_drift", "Data Drift Analysis"),
         ("python -m fraud_detection.monitoring.model_drift", "Model Drift Analysis")
     ]

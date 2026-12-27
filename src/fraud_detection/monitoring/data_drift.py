@@ -115,6 +115,7 @@ def monitor_data_drift(baseline_data_path, current_data_path, output_path, thres
     drift_report = compare_distributions(baseline_stats, current_stats, threshold)
 
     logger.info(f"Drift Report: {drift_report}")
+    Path(output_path).parent.mkdir(parents=True, exist_ok=True)
     pd.DataFrame(drift_report).T.to_csv(output_path)
     logger.info(f"Drift report saved to {output_path}")
 
