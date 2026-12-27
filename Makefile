@@ -98,7 +98,7 @@ pipeline: ## Run basic ML pipeline
 	$(PYTHON) deployment/scripts/run_clean_pipeline.py
 
 advanced-pipeline: ## Run advanced ML pipeline with all features
-	$(PYTHON) deployment/scripts/run_advanced_pipeline.py
+	$(PYTHON) scripts/run_advanced_pipeline.py
 
 install-package: ## Install package in development mode
 	$(PIP) install -e .

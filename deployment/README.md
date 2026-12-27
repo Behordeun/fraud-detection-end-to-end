@@ -18,8 +18,7 @@ deployment/
 │   └── monitoring/          # Monitoring stack
 └── scripts/                 # Deployment scripts
     ├── deploy.py            # Main deployment script
-    ├── run_clean_pipeline.py
-    └── run_advanced_pipeline.py
+    └── run_clean_pipeline.py
 ```
 
 ## 🐳 Docker Deployment
