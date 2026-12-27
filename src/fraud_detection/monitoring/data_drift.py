@@ -74,8 +74,10 @@ def monitor_data_drift(baseline_data_path, current_data_path, output_path, thres
     Monitor data drift by comparing statistics between baseline and current datasets.
     """
     # Per-user dir, not the world-writable /tmp. Spark needs it to exist.
-    event_log_dir = Path(
-        os.environ.get("SPARK_EVENT_LOG_DIR", Path.home() / ".spark-events")
+    event_log_dir = (
+        Path(os.environ.get("SPARK_EVENT_LOG_DIR", Path.home() / ".spark-events"))
+        .expanduser()
+        .resolve()
     )
     event_log_dir.mkdir(parents=True, exist_ok=True)
     spark = (
