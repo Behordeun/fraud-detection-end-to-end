@@ -6,12 +6,14 @@ WORKDIR /app
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
-    openjdk-11-jdk \
+    openjdk-21-jre-headless \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Set Java environment
-ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+# Debian names the JVM directory after the CPU architecture; link a stable path.
+RUN ln -s /usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture) /usr/lib/jvm/java-21
+ENV JAVA_HOME=/usr/lib/jvm/java-21
 
 # Copy requirements and install Python dependencies
 COPY requirements.txt .
@@ -19,7 +21,7 @@ RUN pip install --no-cache-dir -r requirements.txt
 
 # Copy source code
 COPY src/ ./src/
-COPY setup.py .
+COPY setup.py README.md ./
 
 # Install package
 RUN pip install -e .
@@ -31,15 +33,18 @@ WORKDIR /app
 
 # Install only runtime dependencies
 RUN apt-get update && apt-get install -y \
-    openjdk-11-jre-headless \
+    openjdk-21-jre-headless \
     curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Set Java environment
-ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
+# Debian names the JVM directory after the CPU architecture; link a stable path.
+RUN ln -s /usr/lib/jvm/java-21-openjdk-$(dpkg --print-architecture) /usr/lib/jvm/java-21
+ENV JAVA_HOME=/usr/lib/jvm/java-21
 
 # Copy installed packages from builder
 COPY --from=builder /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
+COPY --from=builder /usr/local/bin/ /usr/local/bin/
 COPY --from=builder /app/src/ ./src/
 
 # Create non-root user
