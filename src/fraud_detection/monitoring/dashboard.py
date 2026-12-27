@@ -187,23 +187,29 @@ def main():
 
     with col1:
         st.plotly_chart(
-            create_model_performance_chart(metrics), use_container_width=True
+            create_model_performance_chart(metrics),
+            width="stretch",
+            key="model_performance_chart",
         )
 
     with col2:
         st.plotly_chart(
-            create_prediction_distribution(predictions_df), use_container_width=True
+            create_prediction_distribution(predictions_df),
+            width="stretch",
+            key="prediction_distribution_chart",
         )
 
     # Fraud probability distribution
     st.plotly_chart(
-        create_fraud_probability_dist(predictions_df), use_container_width=True
+        create_fraud_probability_dist(predictions_df),
+        width="stretch",
+        key="fraud_probability_chart",
     )
 
     # Recent predictions table
     if not predictions_df.empty:
         st.subheader("Recent Predictions")
-        st.dataframe(predictions_df.head(100), use_container_width=True)
+        st.dataframe(predictions_df.head(100), width="stretch")
 
     # Model info
     st.subheader("Model Information")
