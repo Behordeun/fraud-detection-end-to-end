@@ -3,6 +3,7 @@
 Complete pipeline runner script.
 """
 import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
@@ -26,7 +27,7 @@ def run_command(cmd, description):
     print(f"{'='*50}")
     
     result = subprocess.run(
-        cmd, shell=True, capture_output=True, text=True, env=CHILD_ENV
+        shlex.split(cmd), capture_output=True, text=True, env=CHILD_ENV
     )
     
     if result.returncode != 0:
