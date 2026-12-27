@@ -1,6 +1,6 @@
-FROM python:3.9-slim
+FROM python:3.11-slim
 # Build stage
-FROM python:3.9-slim as builder
+FROM python:3.11-slim as builder
 
 WORKDIR /app
 
@@ -25,7 +25,7 @@ COPY setup.py .
 RUN pip install -e .
 
 # Runtime stage
-FROM python:3.9-slim
+FROM python:3.11-slim
 
 WORKDIR /app
 
@@ -39,7 +39,7 @@ RUN apt-get update && apt-get install -y \
 ENV JAVA_HOME=/usr/lib/jvm/java-11-openjdk-amd64
 
 # Copy installed packages from builder
-COPY --from=builder /usr/local/lib/python3.9/site-packages/ /usr/local/lib/python3.9/site-packages/
+COPY --from=builder /usr/local/lib/python3.11/site-packages/ /usr/local/lib/python3.11/site-packages/
 COPY --from=builder /app/src/ ./src/
 
 # Create non-root user
