@@ -2,15 +2,29 @@
 """
 Advanced pipeline runner with all new features.
 """
+import os
 import subprocess
 import sys
 from pathlib import Path
 import time
 
+# The steps run as `python -m fraud_detection...`, so make the checkout's src
+# importable even when the package is not pip-installed.
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+CHILD_ENV = {
+    **os.environ,
+    "PYTHONPATH": os.pathsep.join(
+        filter(None, [str(SRC_DIR), os.environ.get("PYTHONPATH")])
+    ),
+}
+
+
 def run_command(cmd, description):
     """Run a command and handle errors."""
     print(f"\n🔄 {description}...")
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    result = subprocess.run(
+        cmd, shell=True, capture_output=True, text=True, env=CHILD_ENV
+    )
     
     if result.returncode != 0:
         print(f"❌ {description} failed!")
