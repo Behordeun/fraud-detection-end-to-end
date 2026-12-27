@@ -7,6 +7,9 @@ import plotly.graph_objects as go
 import streamlit as st
 from plotly.subplots import make_subplots
 
+F1_SCORE_LABEL = "F1 Score"
+GAUGE_MODE = "gauge+number"
+
 
 def load_model_metrics():
     """Load latest model metrics from MLflow."""
@@ -49,7 +52,7 @@ def create_model_performance_chart(metrics):
     fig = make_subplots(
         rows=2,
         cols=2,
-        subplot_titles=("AUC Score", "Precision", "Recall", "F1 Score"),
+        subplot_titles=("AUC Score", "Precision", "Recall", F1_SCORE_LABEL),
         specs=[
             [{"type": "indicator"}, {"type": "indicator"}],
             [{"type": "indicator"}, {"type": "indicator"}],
@@ -59,7 +62,7 @@ def create_model_performance_chart(metrics):
     # AUC
     fig.add_trace(
         go.Indicator(
-            mode="gauge+number",
+            mode=GAUGE_MODE,
             value=metrics.get("auc", 0),
             domain={"x": [0, 1], "y": [0, 1]},
             title={"text": "AUC"},
@@ -85,7 +88,7 @@ def create_model_performance_chart(metrics):
     # Precision
     fig.add_trace(
         go.Indicator(
-            mode="gauge+number",
+            mode=GAUGE_MODE,
             value=metrics.get("precision", 0),
             title={"text": "Precision"},
             gauge={"axis": {"range": [None, 1]}, "bar": {"color": "darkgreen"}},
@@ -97,7 +100,7 @@ def create_model_performance_chart(metrics):
     # Recall
     fig.add_trace(
         go.Indicator(
-            mode="gauge+number",
+            mode=GAUGE_MODE,
             value=metrics.get("recall", 0),
             title={"text": "Recall"},
             gauge={"axis": {"range": [None, 1]}, "bar": {"color": "darkorange"}},
@@ -109,9 +112,9 @@ def create_model_performance_chart(metrics):
     # F1 Score
     fig.add_trace(
         go.Indicator(
-            mode="gauge+number",
+            mode=GAUGE_MODE,
             value=metrics.get("f1_score", 0),
-            title={"text": "F1 Score"},
+            title={"text": F1_SCORE_LABEL},
             gauge={"axis": {"range": [None, 1]}, "bar": {"color": "darkred"}},
         ),
         row=2,
@@ -180,7 +183,7 @@ def main():
         st.metric("Recall", f"{metrics.get('recall', 0):.3f}")
 
     with col4:
-        st.metric("F1 Score", f"{metrics.get('f1_score', 0):.3f}")
+        st.metric(F1_SCORE_LABEL, f"{metrics.get('f1_score', 0):.3f}")
 
     # Charts
     col1, col2 = st.columns(2)
