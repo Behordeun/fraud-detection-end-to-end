@@ -16,16 +16,14 @@ def mock_config_path(tmpdir):
     Create a mock pipeline configuration file.
     """
     config_file = tmpdir.join("pipeline_config.yaml")
-    config_file.write(
-        """
+    config_file.write("""
         mlflow_pipeline:
             experiment_name: "Credit Card Fraud Detection"
             tracking_uri: "http://localhost:5000"
             model_metrics:
                 auc: 0.95
                 accuracy: 0.92
-        """
-    )
+        """)
     return str(config_file)
 
 

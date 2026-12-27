@@ -11,15 +11,13 @@ def mock_config_path(tmpdir):
     Create a mock pipeline configuration file.
     """
     config_file = tmpdir.join("pipeline_config.yaml")
-    config_file.write(
-        """
+    config_file.write("""
         dvc_pipeline:
             raw_data_path: "data/raw"
             processed_data_path: "data/processed"
             engineered_data_path: "data/processed/engineered"
             drift_report_path: "monitoring_reports/data_drift_heatmap.png"
-        """
-    )
+        """)
     return str(config_file)
 
 
