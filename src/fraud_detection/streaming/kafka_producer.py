@@ -5,6 +5,8 @@ import numpy as np
 import pandas as pd
 from kafka import KafkaProducer
 
+_RNG = np.random.default_rng()
+
 
 class FraudDataProducer:
     def __init__(self, bootstrap_servers="localhost:9092", topic="fraud-transactions"):
@@ -28,9 +30,9 @@ class FraudDataProducer:
         except Exception:
             # Fallback to synthetic data
             return {
-                "Time": np.random.uniform(0, 172800),
-                **{f"V{i}": np.random.normal(0, 1) for i in range(1, 29)},
-                "Amount": np.random.lognormal(3, 1.5),
+                "Time": _RNG.uniform(0, 172800),
+                **{f"V{i}": _RNG.normal(0, 1) for i in range(1, 29)},
+                "Amount": _RNG.lognormal(3, 1.5),
                 "timestamp": time.time(),
             }
 

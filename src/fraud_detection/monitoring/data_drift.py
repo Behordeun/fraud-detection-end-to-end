@@ -1,5 +1,6 @@
 import logging
 import os
+from pathlib import Path
 
 import pandas as pd
 from pyspark.sql import SparkSession
@@ -72,6 +73,11 @@ def monitor_data_drift(baseline_data_path, current_data_path, output_path, thres
     """
     Monitor data drift by comparing statistics between baseline and current datasets.
     """
+    # Per-user dir, not the world-writable /tmp. Spark needs it to exist.
+    event_log_dir = Path(
+        os.environ.get("SPARK_EVENT_LOG_DIR", Path.home() / ".spark-events")
+    )
+    event_log_dir.mkdir(parents=True, exist_ok=True)
     spark = (
         SparkSession.builder.appName("DataDriftMonitoring")
         .config("spark.driver.memory", "8g")
@@ -79,7 +85,7 @@ def monitor_data_drift(baseline_data_path, current_data_path, output_path, thres
         .config("spark.executor.cores", "2")
         .config("spark.sql.shuffle.partitions", "50")
         .config("spark.eventLog.enabled", "true")
-        .config("spark.eventLog.dir", "/tmp/spark-events")
+        .config("spark.eventLog.dir", event_log_dir.as_uri())
         .getOrCreate()
     )
 

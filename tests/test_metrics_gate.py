@@ -7,7 +7,15 @@ at or above the floor passes.
 
 import json
 
+import pytest
+
 from scripts.check_metrics_gate import check_gate
+
+
+@pytest.fixture(autouse=True)
+def _run_in_tmp(tmp_path, monkeypatch):
+    # The gate only reads metrics files inside the working directory.
+    monkeypatch.chdir(tmp_path)
 
 
 def _write(tmp_path, payload):
@@ -57,3 +65,13 @@ def test_fails_on_nan_metric(tmp_path):
 def test_fails_on_non_numeric_metric(tmp_path):
     path = _write(tmp_path, {"auc": "high"})
     assert check_gate(path, "auc", 0.90) == 1
+
+
+def test_fails_when_metrics_path_escapes_working_directory(tmp_path, monkeypatch):
+    outside = tmp_path / "outside"
+    work = tmp_path / "work"
+    outside.mkdir()
+    work.mkdir()
+    (outside / "metrics.json").write_text('{"auc": 0.99}')
+    monkeypatch.chdir(work)
+    assert check_gate("../outside/metrics.json", "auc", 0.90) == 1

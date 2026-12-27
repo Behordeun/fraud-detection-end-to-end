@@ -20,7 +20,14 @@ def check_gate(metrics_path: str, metric: str, minimum: float) -> int:
     A missing metrics file or metric key is treated as a gate failure, not a
     pass: the gate must never let an unmeasured model through.
     """
-    path = Path(metrics_path)
+    path = Path(metrics_path).resolve()
+    if not path.is_relative_to(Path.cwd().resolve()):
+        print(
+            f"GATE FAIL: metrics file must be inside the working directory: "
+            f"{metrics_path}",
+            file=sys.stderr,
+        )
+        return 1
     if not path.is_file():
         print(f"GATE FAIL: metrics file not found at {metrics_path}", file=sys.stderr)
         return 1
