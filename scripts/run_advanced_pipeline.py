@@ -23,7 +23,9 @@ CHILD_ENV = {
 def run_command(cmd, description):
     """Run a command and handle errors."""
     print(f"\n🔄 {description}...")
-    result = subprocess.run(
+    # Commands are fixed strings in this script, never user input, and run
+    # without a shell, so the audit warnings for a variable command are false.
+    result = subprocess.run(  # nosec B603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit
         shlex.split(cmd), capture_output=True, text=True, env=CHILD_ENV
     )
     
