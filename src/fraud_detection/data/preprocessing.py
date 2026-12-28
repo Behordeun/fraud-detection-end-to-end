@@ -196,7 +196,7 @@ if __name__ == "__main__":
     PROCESSED_DIR = str(PROCESSED_DATA_DIR)
 
     # Load data
-    data = load_data(DATA_PATH)
+    data = load_data(str(DATA_PATH))
 
     # Drop unnecessary columns
     data = drop_unnecessary_columns(data)

@@ -9,7 +9,11 @@ from pyspark.ml.evaluation import (
     BinaryClassificationEvaluator,
     MulticlassClassificationEvaluator,
 )
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import VectorAssembler
 from pyspark.sql import SparkSession
+
+from fraud_detection.data.feature_engineering import feature_vector_columns
 
 
 class ModelComparison:
@@ -30,9 +34,12 @@ class ModelComparison:
 
     def evaluate_model(self, name, model, train_data, test_data):
         """Evaluate a single model."""
-        with mlflow.start_run(run_name=f"model_comparison_{name}"):
-            # Train model
-            fitted_model = model.fit(train_data)
+        with mlflow.start_run(run_name=f"model_comparison_{name}", nested=True):
+            # The engineered data has no assembled vector: build it in a pipeline
+            assembler = VectorAssembler(
+                inputCols=feature_vector_columns(train_data), outputCol="features"
+            )
+            fitted_model = Pipeline(stages=[assembler, model]).fit(train_data)
             predictions = fitted_model.transform(test_data)
 
             # Calculate metrics

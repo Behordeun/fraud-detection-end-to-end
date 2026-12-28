@@ -2,15 +2,32 @@
 """
 Advanced pipeline runner with all new features.
 """
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
 import time
 
+# The steps run as `python -m fraud_detection...`, so make the checkout's src
+# importable even when the package is not pip-installed.
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+CHILD_ENV = {
+    **os.environ,
+    "PYTHONPATH": os.pathsep.join(
+        filter(None, [str(SRC_DIR), os.environ.get("PYTHONPATH")])
+    ),
+}
+
+
 def run_command(cmd, description):
     """Run a command and handle errors."""
     print(f"\n🔄 {description}...")
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    # Commands are fixed strings in this script, never user input, and run
+    # without a shell, so the audit warnings for a variable command are false.
+    result = subprocess.run(  # nosec B603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
+        shlex.split(cmd), capture_output=True, text=True, env=CHILD_ENV
+    )
     
     if result.returncode != 0:
         print(f"❌ {description} failed!")
@@ -28,8 +45,8 @@ def main():
     # Phase 1: Basic Pipeline
     basic_steps = [
         ("python scripts/setup_data.py", "Data Setup"),
-        ("python src/data_preprocessing/preprocessing.py", "Data Preprocessing"),
-        ("python src/data_preprocessing/feature_engineering.py", "Feature Engineering")
+        ("python -m fraud_detection.data.preprocessing", "Data Preprocessing"),
+        ("python -m fraud_detection.data.feature_engineering", "Feature Engineering")
     ]
     
     for cmd, desc in basic_steps:
@@ -40,11 +57,11 @@ def main():
     print("\n🧠 Phase 2: Advanced Model Training")
     
     advanced_steps = [
-        ("python src/models/model_comparison.py", "Model Comparison"),
-        ("python src/models/hyperparameter_tuning.py", "Hyperparameter Tuning"),
-        ("python src/models/train.py", "Final Model Training"),
-        ("python src/models/evaluate.py", "Model Evaluation"),
-        ("python src/models/predict.py", "Prediction Generation")
+        ("python -m fraud_detection.models.model_comparison", "Model Comparison"),
+        ("python -m fraud_detection.models.hyperparameter_tuning", "Hyperparameter Tuning"),
+        ("python -m fraud_detection.models.train", "Final Model Training"),
+        ("python -m fraud_detection.models.evaluate", "Model Evaluation"),
+        ("python -m fraud_detection.models.predict", "Prediction Generation")
     ]
     
     for cmd, desc in advanced_steps:
@@ -55,9 +72,10 @@ def main():
     print("\n📊 Phase 3: Advanced Monitoring")
     
     monitoring_steps = [
-        ("python src/monitoring/advanced_drift_detection.py", "Drift Detection"),
-        ("python src/monitoring/data_drift.py", "Data Drift Analysis"),
-        ("python src/monitoring/model_drift.py", "Model Drift Analysis")
+        ("python -m fraud_detection.monitoring.advanced_drift_detection", "Drift Detection"),
+        ("python -m fraud_detection.monitoring.simulate_data_drift", "Drift Simulation"),
+        ("python -m fraud_detection.monitoring.data_drift", "Data Drift Analysis"),
+        ("python -m fraud_detection.monitoring.model_drift", "Model Drift Analysis")
     ]
     
     for cmd, desc in monitoring_steps:
@@ -82,7 +100,7 @@ def main():
     print("python -m fraud_detection.streaming.kafka_producer &")
     print("python -m fraud_detection.streaming.kafka_consumer &")
     print("\n# Start monitoring dashboard")
-    print("streamlit run src/monitoring/dashboard.py")
+    print("streamlit run src/fraud_detection/monitoring/dashboard.py")
     print("\n# Start MLflow and API")
     print("mlflow ui --host 0.0.0.0 --port 5000 &")
     print("python -m uvicorn fraud_detection.api.app:app --host 0.0.0.0 --port 8000 &")

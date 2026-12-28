@@ -2,9 +2,22 @@
 """
 Complete pipeline runner script.
 """
+import os
+import shlex
 import subprocess
 import sys
 from pathlib import Path
+
+# The steps run as `python -m fraud_detection...`, so make the checkout's src
+# importable even when the package is not pip-installed.
+SRC_DIR = Path(__file__).resolve().parent.parent / "src"
+CHILD_ENV = {
+    **os.environ,
+    "PYTHONPATH": os.pathsep.join(
+        filter(None, [str(SRC_DIR), os.environ.get("PYTHONPATH")])
+    ),
+}
+
 
 def run_command(cmd, description):
     """Run a command and handle errors."""
@@ -13,7 +26,11 @@ def run_command(cmd, description):
     print(f"Command: {cmd}")
     print(f"{'='*50}")
     
-    result = subprocess.run(cmd, shell=True, capture_output=True, text=True)
+    # Commands are fixed strings in this script, never user input, and run
+    # without a shell, so the audit warnings for a variable command are false.
+    result = subprocess.run(  # nosec B603  # nosemgrep: python.lang.security.audit.dangerous-subprocess-use-audit.dangerous-subprocess-use-audit
+        shlex.split(cmd), capture_output=True, text=True, env=CHILD_ENV
+    )
     
     if result.returncode != 0:
         print(f"ERROR: {description} failed!")
@@ -37,11 +54,11 @@ def main():
     
     # Step 2: Run individual pipeline steps
     steps = [
-        ("python src/data_preprocessing/preprocessing.py", "Data Preprocessing"),
-        ("python src/data_preprocessing/feature_engineering.py", "Feature Engineering"),
-        ("python src/models/train.py", "Model Training"),
-        ("python src/models/evaluate.py", "Model Evaluation"),
-        ("python src/models/predict.py", "Prediction Generation")
+        ("python -m fraud_detection.data.preprocessing", "Data Preprocessing"),
+        ("python -m fraud_detection.data.feature_engineering", "Feature Engineering"),
+        ("python -m fraud_detection.models.train", "Model Training"),
+        ("python -m fraud_detection.models.evaluate", "Model Evaluation"),
+        ("python -m fraud_detection.models.predict", "Prediction Generation")
     ]
     
     for cmd, desc in steps:
@@ -56,7 +73,7 @@ def main():
     print("\n🌐 Available Services:")
     print("- MLflow UI: http://localhost:5000")
     print("- API Documentation: http://localhost:8000/docs")
-    print("- Monitoring Dashboard: streamlit run src/monitoring/dashboard.py")
+    print("- Monitoring Dashboard: streamlit run src/fraud_detection/monitoring/dashboard.py")
     
     print("\n🚀 Quick Start Commands:")
     print("# Start MLflow UI")
@@ -64,7 +81,7 @@ def main():
     print("\n# Start API server")
     print("python -m uvicorn fraud_detection.api.app:app --host 0.0.0.0 --port 8000")
     print("\n# Start monitoring dashboard")
-    print("streamlit run src/monitoring/dashboard.py")
+    print("streamlit run src/fraud_detection/monitoring/dashboard.py")
     print("\n# Start all infrastructure")
     print("docker-compose up -d")
 

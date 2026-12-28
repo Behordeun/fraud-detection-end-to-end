@@ -3,7 +3,11 @@ import mlflow.spark
 import optuna
 from pyspark.ml.classification import GBTClassifier, RandomForestClassifier
 from pyspark.ml.evaluation import BinaryClassificationEvaluator
+from pyspark.ml import Pipeline
+from pyspark.ml.feature import VectorAssembler
 from pyspark.sql import SparkSession
+
+from fraud_detection.data.feature_engineering import feature_vector_columns
 
 
 def objective(trial):
@@ -35,8 +39,11 @@ def objective(trial):
             maxDepth=max_depth,
         )
 
-    # Train and evaluate
-    fitted_model = model.fit(train_data)
+    # Train and evaluate. The engineered data has no assembled vector.
+    assembler = VectorAssembler(
+        inputCols=feature_vector_columns(train_data), outputCol="features"
+    )
+    fitted_model = Pipeline(stages=[assembler, model]).fit(train_data)
     predictions = fitted_model.transform(train_data)
 
     evaluator = BinaryClassificationEvaluator(
